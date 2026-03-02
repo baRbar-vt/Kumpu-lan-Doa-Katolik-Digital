@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doa Katolik Digital</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        body.dark-theme {
+            --bg: #1a1a1a;
+            --card: #2d2d2d;
+            --text: #e0e0e0;
+            --primary: #ff9f43;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); color: var(--text); margin: 0; transition: 0.3s; }
+        
+        header { background: #2c3e50; color: white; padding: 30px 20px; text-align: center; }
+        .container { max-width: 600px; margin: auto; padding: 20px; }
+
+        /* Mode Gelap Toggle */
+        #dark-mode-toggle {
+            position: fixed; top: 15px; right: 15px; background: var(--accent);
+            border: none; color: white; padding: 10px; border-radius: 50%; cursor: pointer; font-size: 20px;
+        }
+
+        /* Menu Grid */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn-doa { 
+            background: var(--card); border: 2px solid var(--accent); padding: 25px; 
+            border-radius: 15px; text-align: center; cursor: pointer; text-decoration: none;
+            color: var(--text); font-weight: bold; transition: 0.3s;
+        }
+        .btn-doa:hover { transform: translateY(-5px); background: var(--accent); color: white; }
+
+        /* Konten Doa */
+        .prayer-section { display: none; background: var(--card); padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .active { display: block; }
+        .back-btn { color: var(--accent); cursor: pointer; font-weight: bold; margin-bottom: 20px; display: block; }
+        
+        .latin { font-style: italic; color: #888; border-left: 3px solid var(--accent); padding-left: 10px; margin: 10px 0; }
+        
+        /* Counter Rosario */
+        .counter-box { text-align: center; background: rgba(230, 126, 34, 0.1); padding: 20px; border-radius: 15px; margin-top: 15px; }
+        #counter-display { font-size: 50px; font-weight: bold; color: var(--accent); }
+        .btn-count { background: var(--accent); color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; font-size: 18px; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<button id="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button>
+
+<header>
+    <h1>🙏 Doa Katolik</h1>
+    <p>Semoga Tuhan memberkati setiap langkahmu.</p>
+</header>
+
+<div class="container">
+    <div id="main-menu" class="menu-grid">
+        <div class="btn-doa" onclick="showSection('harian')">☀️<br>Harian</div>
+        <div class="btn-doa" onclick="showSection('latin')">🏛️<br>Latin</div>
+        <div class="btn-doa" onclick="showSection('rosario')">📿<br>Rosario</div>
+        <div class="btn-doa" onclick="showSection('tobat')">🙇‍♂️<br>Tobat</div>
+    </div>
+
+    <div id="harian" class="prayer-section">
+        <span class="back-btn" onclick="goHome()">← Kembali</span>
+        <h2>Doa Bapa Kami</h2>
+        <p>Bapa kami yang ada di surga, dimuliakanlah nama-Mu, datanglah kerajaan-Mu, jadilah kehendak-Mu di atas bumi seperti di dalam surga...</p>
+        <h2>Salam Maria</h2>
+        <p>Salam Maria, penuh rahmat, Tuhan sertamu, terpujilah engkau di antara wanita, dan terpujilah buah tubuhmu, Yesus...</p>
+    </div>
+
+    <div id="latin" class="prayer-section">
+        <span class="back-btn" onclick="goHome()">← Kembali</span>
+        <h2>Doa Dasar Latin</h2>
+        <p><b>Tanda Salib:</b></p>
+        <div class="latin">In nomine Patris, et Filii, et Spiritus Sancti. Amen.</div>
+        <p><b>Bapa Kami:</b></p>
+        <div class="latin">Pater Noster, qui es in caelis, sanctificetur nomen tuum...</div>
+    </div>
+
+    <div id="rosario" class="prayer-section">
+        <span class="back-btn" onclick="goHome()">← Kembali</span>
+        <h2>Penghitung Rosario</h2>
+        <div class="counter-box">
+            <div id="counter-display">0</div>
+            <p>Butir Salam Maria</p>
+            <button class="btn-count" onclick="countUp()">Klik Tiap Salam Maria</button>
+            <button onclick="resetCount()" style="margin-top:10px; background:none; border:none; color:gray; cursor:pointer;">Reset</button>
+        </div>
+        <h3>Misteri Hari Ini:</h3>
+        <p id="misteri"></p>
+    </div>
+
+    <div id="tobat" class="prayer-section">
+        <span class="back-btn" onclick="goHome()">← Kembali</span>
+        <h2>Doa Tobat</h2>
+        <p>Allah yang maharahim, aku menyesal atas dosa-dosaku. Aku sungguh patut Engkau hukum...</p>
+    </div>
+</div>
+
+<script>
+    function showSection(id) {
+        document.getElementById('main-menu').style.display = 'none';
+        document.querySelectorAll('.prayer-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'rosario') setMisteri();
+    }
+
+    function goHome() {
+        document.getElementById('main-menu').style.display = 'grid';
+        document.querySelectorAll('.prayer-section').forEach(s => s.classList.remove('active'));
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-theme');
+        const btn = document.getElementById('dark-mode-toggle');
+        btn.innerText = document.body.classList.contains('dark-theme') ? '☀️' : '🌙';
+    }
+
+    // Counter Logic
+    let count = 0;
+    function countUp() {
+        if(count < 10) {
+            count++;
+            document.getElementById('counter-display').innerText = count;
+        } else {
+            alert("Selesai 10 butir! Lanjut ke peristiwa berikutnya.");
+            resetCount();
+        }
+    }
+    function resetCount() {
+        count = 0;
+        document.getElementById('counter-display').innerText = count;
+    }
+
+    // Peristiwa Rosario otomatis berdasarkan hari
+    function setMisteri() {
+        const hari = new Date().getDay();
+        let teks = "";
+        if(hari == 1 || hari == 6) teks = "Gembira (Senin & Sabtu)";
+        else if(hari == 2 || hari == 5) teks = "Sedih (Selasa & Jumat)";
+        else if(hari == 3 || hari == 0) teks = "Mulia (Rabu & Minggu)";
+        else teks = "Terang (Kamis)";
+        document.getElementById('misteri').innerText = "Hari ini: " + teks;
+    }
+</script>
+
+</body>
+</html>
